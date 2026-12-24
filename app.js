@@ -114,13 +114,14 @@ function quiz(){
  ${a.translated?`<p class="trans">${esc(q.ar)}</p>`:''}
  <div class="actions help"><button data-a="translate" class="ghost" aria-pressed="${a.translated}">${icon('languages',18)}${a.translated?'إخفاء الترجمة':'ترجمة السؤال والخيارات'}</button>
  <button class="ghost" data-a="explain" aria-pressed="${a.explain}">${icon('lightbulb',18)}${a.explain?'إخفاء الشرح':'شرح السؤال'}</button></div>
- ${a.explain?`<div class="note"><div><strong>${locked?'شرح الإجابة':'فكرة السؤال'}</strong><p>${fmt(locked?q.why:l.intro)}</p>${locked?'':`<p>${exam?'ستجد الحل المفصّل بعد تسليم الاختبار.':'اختر إجابتك لعرض الحل بالتفصيل.'}</p>`}</div></div>`:''}
+ ${a.explain?`<div class="note"><div><strong>فكرة السؤال</strong><p>${fmt(q.hint)}</p>${exam?"<p>ستجد الحل المفصّل بعد تسليم الاختبار.</p>":""}</div></div>`:""}
  <div class="answers" dir="ltr">${a.order[a.pos].map((v,i)=>{
  const o=q.options[v],selected=ans===v;
  return `<button class="answer ${locked?v===0?'correct':selected?'incorrect':'':selected?'selected':''}" data-a="choose" data-n="${v}" aria-pressed="${selected}" ${locked?'disabled':''}><b>${'ABCD'[i]}</b><span lang="en">${esc(o[0])}${a.translated&&o[1]?`<small dir="rtl" lang="ar">${esc(o[1])}</small>`:''}</span>${locked&&v===0?icon('circle-check'):locked&&selected?icon('circle-x'):selected?icon('check'):''}</button>`}).join('')}</div>
  ${locked?`<div role="status" class="feedback ${ans===0?'green':'red'}">${icon(ans===0?'circle-check':'circle-x')}${ans===0?'إجابة صحيحة':'الإجابة الصحيحة هي'} ${ans===0?'':`<bdi dir="ltr">${esc(q.options[0][0])}</bdi>`}</div>`:''}
+ ${locked&&a.solution?`<div class="note solution"><div><strong>شرح الإجابة</strong><p>${fmt(q.why)}</p></div></div>`:""}
  <div class="line qnav"><button class="btn" data-a="prev" ${a.pos===0?'disabled':''}>السابق</button>
- ${locked&&!a.explain?`<button class="ghost" data-a="explain">${icon('lightbulb',17)}شرح الإجابة</button>`:''}
+ ${locked?`<button class="ghost" data-a="solution" aria-pressed="${Boolean(a.solution)}">${icon("lightbulb",17)}${a.solution?"إخفاء الحل":"شرح الإجابة"}</button>`:""}
  <button class="btn primary" data-a="next" ${!exam&&!locked?'disabled':''}>${last?exam?'تسليم الاختبار':'عرض النتيجة':'التالي'}</button></div></div>
  ${exam?`<div class="panel overview"><div class="line"><strong>أجبت عن ${Object.keys(a.answers).length} من ${count}</strong><button class="ghost" data-a="submit">تسليم الاختبار</button></div><div class="numbers" dir="ltr">${a.ids.map((id,i)=>`<button data-a="jump" data-n="${i}" class="${a.answers[id]!=null?'filled':''} ${i===a.pos?'here':''}" aria-label="السؤال ${i+1}">${i+1}</button>`).join('')}</div></div>`:''}</div>`;
  save()
@@ -176,7 +177,7 @@ function share(lessonOnly){
  if(location.protocol==='file:'){toast('المشاركة بالرابط متاحة في النسخة المنشورة');return}
  dialog(lessonOnly?'مشاركة الدرس':'مشاركة الموقع',`<p>يمكن لأي شخص معه الرابط فتح ${lessonOnly?'هذا الدرس':'الموقع'} ومذاكرة الدروس. يبقى تقدّمك خاصًا بهذا المتصفح.</p><input id="url" dir="ltr" readonly value="${esc(url)}"><div class="actions"><button data-a="copyLink" class="btn primary">${icon('copy',18)}نسخ الرابط</button>${navigator.share?`<button data-a="native" class="btn">${icon('share-2',18)}مشاركة</button>`:''}</div>`)
 }
-function move(pos){active.pos=pos;active.explain=false;quiz();window.scrollTo(0,0)}
+function move(pos){active.pos=pos;active.explain=false;active.solution=false;quiz();window.scrollTo(0,0)}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const action=b.dataset.a,n=Number(b.dataset.n),a=active;
@@ -211,9 +212,10 @@ document.addEventListener('click',async e=>{
  case 'pinsQuiz':start(pinView===1?prefs.pins:prefs.miss,pinView===1?'أسئلتي المحفوظة':'مراجعة أخطائي');break;
  case 'choose':{
  const id=a.ids[a.pos]; if(a.finished||a.exam===null&&a.answers[id]!=null)return;
- a.answers[id]=n;if(a.exam===null){setIn(prefs.miss,id,n!==0);a.explain=false}
+ a.answers[id]=n;if(a.exam===null){setIn(prefs.miss,id,n!==0);a.explain=false;a.solution=false}
  quiz();break}
  case 'translate':a.translated=!a.translated;save();if(a.finished)results();else quiz();break;
+ case 'solution':a.solution=!a.solution;quiz();if(a.solution) $('.solution').scrollIntoView({block:'nearest'});break;
  case 'explain':a.explain=!a.explain;quiz();break;
  case 'prev':if(a.pos>0)move(a.pos-1);break;
  case 'jump':move(n);break;

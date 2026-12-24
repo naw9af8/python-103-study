@@ -210,3 +210,12 @@ dialog::backdrop{background:#13123066;backdrop-filter:blur(3px)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+nav a{align-self:stretch}
+.heroText>p{max-width:475px;text-wrap:balance}
+.reading p,.qpanel .trans,.note p{text-wrap:pretty}
+.quiz .line>.minor{padding-inline-start:5px}
+.line.qnav{row-gap:12px}
+@media(max-width:510px){.heroText>p{max-width:66%}.quiz .minor{font-size:.8rem;line-height:1.5}}
+@media(max-width:374px){.heroText>p{max-width:72%}}
+
